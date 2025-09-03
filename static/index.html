@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orders service</title>
+</head>
+<body>
+  <h1>Orders service</h1>
+
+  <label for="idInput">ID:</label>
+  <input id="idInput" type="text" />
+  <button id="goBtn">Получить</button>
+
+  <pre id="output" style="white-space: pre-wrap"></pre>
+
+  <script>
+    const ENDPOINT = "http://localhost:8080/orders/";
+
+    const idInput = document.getElementById("idInput");
+    const goBtn = document.getElementById("goBtn");
+    const output = document.getElementById("output");
+
+    function show(obj) {
+      try {
+        output.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2);
+      } catch (e) {
+        output.textContent = String(obj);
+      }
+    }
+
+    async function fetchById() {
+      const id = idInput.value.trim();
+      if (!id) {
+        show("Введите ID");
+        return;
+      }
+      try {
+        const res = await fetch(ENDPOINT + encodeURIComponent(id), { headers: { 'Accept': 'application/json' } });
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok) {
+          let errBody;
+          try {
+            errBody = contentType.includes('application/json') ? await res.json() : await res.text();
+          } catch (_) { errBody = null; }
+          show({ status: res.status, statusText: res.statusText, body: errBody });
+          return;
+        }
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          show(data);
+        } else {
+          const text = await res.text();
+          show(text);
+        }
+      } catch (e) {
+        show({ error: e?.message || String(e) });
+      }
+    }
+
+    goBtn.addEventListener('click', fetchById);
+    idInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fetchById();
+    });
+  </script>
+</body>
+</html>
