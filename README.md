@@ -45,4 +45,5 @@
    ```
 
 3. **API будет доступно по адресу:**
+   - Веб интерфейс: http://localhost:8080/
    - Swagger UI: http://localhost:8080/swagger/index.html#/
